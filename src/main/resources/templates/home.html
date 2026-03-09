@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID TECH - Minimal Design.Maximum Innovation.</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- NEW: "Nothing" Inspired Styling --- */
+        :root {
+            /* Updated Color Palette */
+            --primary-color: #FFFFFF; /* White */
+            --secondary-color: #0A0A0A; /* Dark Background */
+            --accent-color: #FF0000; /* Bright Red */
+            --text-color: #E0E0E0; /* Light Gray for Text */
+            --border-color: rgba(255, 255, 255, 0.15);
+            --card-bg: rgba(20, 20, 20, 0.5);
+            --footer-block-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        /* --- Navbar Styles (Revamped) --- */
+        .navbar {
+            background: rgba(10, 10, 10, 0.75) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            transition: background 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 2rem;
+            color: var(--primary-color) !important;
+            letter-spacing: 1px;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--text-color) !important;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: var(--accent-color) !important;
+        }
+        
+        .navbar-nav .nav-link::after { content: none; }
+
+        .dropdown-menu {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+        }
+
+        .dropdown-item {
+            color: var(--text-color) !important;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--accent-color);
+            color: var(--primary-color) !important;
+        }
+        
+        .dropdown-divider {
+            border-color: var(--border-color) !important;
+        }
+
+        .cart-badge {
+            top: -5px;
+            right: -10px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            border: 1px solid var(--secondary-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        /* --- Hero Section (Revamped) --- */
+        .hero-section {
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .hero-content h1 {
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 5rem;
+            margin-bottom: 15px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--text-color);
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease 0.3s both;
+        }
+
+        .hero-btn {
+            padding: 12px 35px;
+            font-size: 1rem;
+            border: 2px solid var(--accent-color);
+            border-radius: 5px;
+            background: var(--accent-color);
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            animation: fadeInUp 1s ease 0.6s both;
+            display: inline-block;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .hero-btn:hover {
+            background: transparent;
+            color: var(--accent-color);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Featured Products Section (Revamped) --- */
+        .featured-section {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 3.5rem;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-title::after { content: none; }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: contain; 
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: transform 0.5s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.05);
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            min-height: 50px; 
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .product-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--accent-color);
+            border-radius: 5px;
+            background: transparent;
+            color: var(--accent-color);
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .product-btn:hover {
+            background: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        /* --- NEW Footer Styles --- */
+        .footer {
+            background: var(--secondary-color);
+            color: var(--text-color);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .footer-block {
+            flex: 1 1 250px;
+            max-width: 300px;
+            background: var(--footer-block-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+        
+        .footer-block:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-block-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .footer-block-text h5 {
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .footer-block-icon {
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+        
+        .footer-bottom {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom-nav {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-bottom-nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .footer-bottom-nav a:hover {
+            color: var(--accent-color);
+        }
+
+        .footer-social-icons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-social-icons a {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-social-icons a:hover {
+            color: var(--accent-color);
+        }
+        
+        /* --- Modal Custom Styles --- */
+        .modal-content {
+            background: rgba(15, 15, 15, 0.8);
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            border-radius: 10px;
+        }
+        .modal-backdrop.show {
+            backdrop-filter: blur(5px);
+            opacity: 0.8;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-title {
+            font-family: 'DotGothic16', sans-serif;
+            font-size: 1.8rem;
+        }
+        
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--primary-color);
+            border-radius: 5px;
+            padding: 12px;
+        }
+        
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.3);
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+        
+        .modal-content .btn {
+            background: var(--accent-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: background-color 0.3s ease;
+        }
+        
+        .modal-content .btn:hover {
+            background-color: #D40000; 
+        }
+
+        .store-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 3rem;
+            }
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+            .section-title {
+                font-size: 2.5rem;
+            }
+            .footer-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/home">VOID TECH</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/home">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="shopDropdown" role="button" data-bs-toggle="dropdown">
+                            Shop
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/products">Shop All</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/products?category=phones">Phones</a></li>
+                            <li><a class="dropdown-item" href="/products?category=audio">Audio</a></li>
+                            <li><a class="dropdown-item" href="/products?category=watches">Watches</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="/cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" th:text="${cartCount > 0 ? cartCount : ''}"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${!isLoggedIn}">
+                        <a class="nav-link" href="/login" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${isLoggedIn}">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> Account
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><a class="dropdown-item" href="/orders">Orders</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome to VOID TECH</h1>
+                <p>Minimal Design. Maximum Innovation</p>
+                <a href="/products" class="hero-btn">Shop Now</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-section">
+        <div class="container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="row" th:if="${products != null and !products.empty}">
+                <div class="col-lg-4 col-md-6" th:each="product : ${products}" th:if="${productStat.index < 6}">
+                    <div class="product-card">
+                        <img th:src="${product.images != null and !product.images.empty ? product.images[0].imageUrl : '/images/no-image.jpg'}" 
+                             th:alt="${product.name}" class="product-image">
+                        <h4 class="product-title" th:text="${product.name}">Product Name</h4>
+                        <p class="product-price" th:text="'₹' + ${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')}">₹0.00</p>
+                        <button class="product-btn" th:onclick="'addToCart(' + ${product.id} + ')'">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="row" th:if="${products == null or products.empty}">
+                <div class="col-12 text-center">
+                    <p style="color: white; font-size: 1.2rem;">No products available at the moment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+                <a class="footer-block" href="#" data-bs-toggle="modal" data-bs-target="#supportModal">
+                    <div class="footer-block-text">
+                        <i class="fas fa-question-circle footer-block-icon"></i>
+                        <h5>SUPPORT</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a class="footer-block" href="#" data-bs-toggle="modal" data-bs-target="#newsletterModal">
+                    <div class="footer-block-text">
+                        <i class="fas fa-envelope-open-text footer-block-icon"></i>
+                        <h5>NEWSLETTER</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a class="footer-block" href="#" data-bs-toggle="modal" data-bs-target="#storesModal">
+                    <div class="footer-block-text">
+                        <i class="fas fa-map-marker-alt footer-block-icon"></i>
+                        <h5>STORES : INDIA</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a class="footer-block" href="#" data-bs-toggle="modal" data-bs-target="#languagesModal">
+                    <div class="footer-block-text">
+                        <i class="fas fa-globe footer-block-icon"></i>
+                        <h5>LANGUAGES : EN</h5>
+                    </div>
+                    <i class="fas fa-angle-down"></i>
+                </a>
+            </div>
+            <div class="footer-bottom">
+                <ul class="footer-bottom-nav">
+                    <li><a href="#">CONTACT</a></li>
+                    <li><a href="#">CAREERS</a></li>
+                </ul>
+                <div class="footer-social-icons">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login to VOID TECH</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/login" method="post">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn w-100">
+                            Login
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <p>Don't have an account? <a href="#" style="color: var(--accent-color);" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Register here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register with VOID TECH</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/register" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="regName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="regName" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="regEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="regEmail" name="email" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="regPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="regPassword" name="password" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="regMobile" class="form-label">Mobile Number</label>
+                                <input type="text" class="form-control" id="regMobile" name="mobileNumber" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regAddress" class="form-label">Address</label>
+                            <textarea class="form-control" id="regAddress" name="address" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regProfileImage" class="form-label">Profile Image (Optional)</label>
+                            <input type="file" class="form-control" id="regProfileImage" name="profileImage" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn w-100">
+                            Register
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="supportModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Support Center</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>If you have any questions, our support team is here to help. You can find answers to common questions below or contact us directly.</p>
+                    <hr style="border-color: var(--border-color);">
+                    <h6>Contact Us</h6>
+                    <p><strong>Email:</strong> support@void.com</p>
+                    <p><strong>Phone:</strong> +91 98765 43210</p>
+                    <p><strong>Support Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM (IST)</p>
+                    <hr style="border-color: var(--border-color);">
+                    <h6>FAQs</h6>
+                    <ul>
+                        <li><strong>How can I track my order?</strong><br> You can track your order status by logging into your account and visiting the 'My Orders' section.</li>
+                        <li><strong>What is your return policy?</strong><br> We offer a 30-day no-questions-asked return policy.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="newsletterModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Subscribe to our Newsletter</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Stay in the loop! Get exclusive updates on new products and special offers.</p>
+                    <form>
+                        <div class="mb-3">
+                            <label for="newsletterEmail" class="form-label">Email address</label>
+                            <input type="email" class="form-control" id="newsletterEmail" placeholder="Enter your email" required>
+                        </div>
+                        <button type="submit" class="btn w-100">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="storesModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Find Our Stores</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Explore the future of technology in person at our official VOID TECH stores across India.</p>
+                    <hr style="border-color: var(--border-color);">
+                    <div class="store-card">
+                        <h6>Bengaluru</h6>
+                        <p><strong>Address:</strong> VOID TECH Store, 123 Brigade Road, Bengaluru, 560001</p>
+                    </div>
+                    <div class="store-card">
+                        <h6>Mumbai</h6>
+                        <p><strong>Address:</strong> VOID TECH Store, 456 Linking Road, Mumbai, 400050</p>
+                    </div>
+                    <div class="store-card">
+                        <h6>Chennai</h6>
+                        <p><strong>Address:</strong> VOID TECH Store, 789 Anna Salai, Chennai, 600002</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="languagesModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Select Your Language</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p>Choose your preferred language for the best browsing experience.</p>
+                    <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-3 mt-4">
+                        <li class="btn btn-outline-light">English (EN)</li>
+                        <li class="btn btn-outline-light">Hindi (HI)</li>
+                        <li class="btn btn-outline-light">Spanish (ES)</li>
+                        <li class="btn btn-outline-light">French (FR)</li>
+                        <li class="btn btn-outline-light">German (DE)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addToCart(productId) {
+            fetch(`/cart/add/${productId}`, { method: 'POST' })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => { throw new Error(text || 'Server error') });
+                    }
+                    const contentType = response.headers.get("content-type");
+                    if (contentType && contentType.includes("application/json")) {
+                        return response.json();
+                    } else {
+                        return response.text();
+                    }
+                })
+                .then(data => {
+                    console.log('Success:', data);
+                    if (data === "success") {
+                        const cartBadge = document.querySelector('.cart-badge');
+                        let currentCount = parseInt(cartBadge.innerText || '0');
+                        cartBadge.innerText = currentCount + 1;
+                        alert('Product added to cart successfully!');
+                    } else {
+                        alert('Server returned an unknown response: ' + data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error adding product to cart: ' + error.message);
+                });
+        }
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(10, 10, 10, 0.9)';
+            } else {
+                navbar.style.background = 'rgba(10, 10, 10, 0.75)';
+            }
+        });
+    </script>
+</body>
+</html>

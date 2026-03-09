@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - VOID TECH</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- "Nothing" Inspired Checkout Theme --- */
+        :root {
+            --primary-color: #FFFFFF;
+            --secondary-color: #1a1a1a;
+            --accent-color: #FF0000;
+            --text-color: #E0E0E0;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --success-color: #00FF00;
+            --font-heading: 'DotGothic16', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--secondary-color);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        /* --- Navbar (Consistent) --- */
+        .navbar {
+            background: rgba(10, 10, 10, 0.75) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 15px 0;
+        }
+        .navbar-brand {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--primary-color) !important;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .navbar-nav .nav-link {
+            color: var(--text-color) !important;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: var(--accent-color) !important;
+        }
+
+        /* --- Page Header & Back Link --- */
+        .page-header { padding: 40px 0; margin-bottom: 20px; text-align: center; color: var(--primary-color); }
+        .page-header h1 { font-family: var(--font-heading); font-size: 2.8rem; }
+        .back-to-cart {
+            color: var(--text-color); text-decoration: none; display: inline-flex;
+            align-items: center; margin-bottom: 20px; transition: all 0.3s ease;
+        }
+        .back-to-cart:hover { color: var(--accent-color); transform: translateX(-5px); }
+        
+        /* --- Checkout Progress --- */
+        .checkout-progress { display: flex; justify-content: center; margin-bottom: 40px; }
+        .progress-step { display: flex; align-items: center; color: var(--text-color); opacity: 0.5; position: relative; }
+        .progress-step.active { opacity: 1; }
+        .progress-step:not(:last-child)::after {
+            content: ''; width: 60px; height: 1px; background: var(--border-color); margin: 0 20px;
+        }
+        .progress-step.active:not(:last-child)::after { background: var(--accent-color); }
+        .step-circle {
+            width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;
+        }
+        .progress-step.active .step-circle { background: var(--accent-color); border-color: var(--accent-color); color: white; }
+
+        /* --- Checkout Sections & Forms --- */
+        .checkout-section {
+            background: rgba(20, 20, 20, 0.5); border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px); border-radius: 10px; padding: 30px; margin-bottom: 30px;
+        }
+        .section-header {
+            display: flex; align-items: center; margin-bottom: 25px; padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .section-header i { font-size: 1.5rem; color: var(--accent-color); margin-right: 15px; }
+        .section-header h3 { color: var(--primary-color); margin: 0; font-weight: 500; font-size: 1.5rem; }
+        .form-label { font-weight: 500; color: var(--text-color); margin-bottom: 8px; }
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);
+            color: var(--primary-color); border-radius: 5px; padding: 12px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.1); border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.25);
+        }
+        .form-select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+        
+        /* --- Payment Methods --- */
+        .payment-method {
+            border: 1px solid var(--border-color); border-radius: 10px; padding: 20px;
+            margin-bottom: 15px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center;
+        }
+        .payment-method:hover { border-color: var(--primary-color); }
+        .payment-method.active { border-color: var(--accent-color); background: rgba(255, 0, 0, 0.05); }
+        .payment-icon { font-size: 1.5rem; margin-right: 15px; width: 30px; text-align: center; }
+        .razorpay-icon { color: #3395ff; }
+        .cod-icon { color: var(--success-color); }
+
+        /* --- Order Summary --- */
+        .order-summary {
+            background: rgba(20, 20, 20, 0.5); border: 1px solid var(--border-color);
+            color: white; border-radius: 10px; padding: 30px; position: sticky; top: 100px;
+        }
+        .summary-title { font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 25px; text-align: center; }
+        .order-item { display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color); }
+        .item-image { width: 60px; height: 60px; object-fit: contain; border-radius: 8px; margin-right: 15px; }
+        .item-details h6 { margin: 0; font-size: 0.9rem; }
+        .item-price { margin-left: auto; font-weight: bold; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .summary-row:last-of-type {
+            font-size: 1.3rem; font-weight: bold; margin-top: 20px;
+            padding-top: 20px; border-top: 1px solid var(--border-color);
+        }
+
+        /* --- Place Order Button --- */
+        .place-order-btn {
+            width: 100%; padding: 15px; font-size: 1.1rem; font-weight: bold; border: none;
+            border-radius: 5px; background: var(--accent-color); color: white;
+            transition: all 0.3s ease; margin-top: 25px; text-transform: uppercase;
+        }
+        .place-order-btn:hover { background: #D40000; }
+        .place-order-btn:disabled { background: #555; cursor: not-allowed; }
+        .btn-spinner { display: none; }
+        .place-order-btn.loading .btn-spinner { display: inline-block; }
+        .place-order-btn.loading .btn-text { display: none; }
+        .security-badge { display: flex; align-items: center; justify-content: center; color: var(--success-color); font-size: 0.9rem; margin-top: 15px; }
+
+        /* --- Loading Overlay --- */
+        .loading-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 1050;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            display: none; /* Controlled by JS */
+        }
+        .loading-content { text-align: center; color: white; }
+        .loading-spinner {
+            width: 50px; height: 50px; border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--primary-color); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/home">VOID TECH</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart">Cart</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <a href="/cart" class="back-to-cart"><i class="fas fa-arrow-left"></i> Back to Cart</a>
+            <h1>Secure Checkout</h1>
+            <p>Complete your order securely</p>
+        </div>
+
+        <div class="checkout-progress">
+            <div class="progress-step"><div class="step-circle">1</div><span>Cart</span></div>
+            <div class="progress-step active"><div class="step-circle">2</div><span>Checkout</span></div>
+            <div class="progress-step"><div class="step-circle">3</div><span>Payment</span></div>
+            <div class="progress-step"><div class="step-circle">4</div><span>Complete</span></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <form id="checkoutForm">
+                    <div class="checkout-section">
+                        <div class="section-header"><i class="fas fa-user"></i><h3>Billing Information</h3></div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" th:value="${user.name}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" th:value="${user.email}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" th:value="${user.mobileNumber}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <div class="section-header"><i class="fas fa-truck"></i><h3>Shipping Address</h3></div>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="address" class="form-label">Address Line</label>
+                                <input type="text" class="form-control" id="address" name="address" th:value="${user.address}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="state" class="form-label">State</label>
+                                <input type="text" class="form-control" id="state" name="state" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="pincode" class="form-label">Pincode</label>
+                                <input type="text" class="form-control" id="pincode" name="pincode" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="country" class="form-label">Country</label>
+                                <select class="form-select" id="country" name="country" required>
+                                    <option value="India">India</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <div class="section-header"><i class="fas fa-credit-card"></i><h3>Payment Method</h3></div>
+                        <div class="payment-method active" onclick="selectPaymentMethod('razorpay')">
+                            <input type="radio" id="razorpay" name="paymentMethod" value="razorpay" checked style="display:none;">
+                            <i class="fas fa-credit-card payment-icon razorpay-icon"></i>
+                            <div>
+                                <strong>Online Payment</strong>
+                                <br>
+                                <small class="text-muted">Credit/Debit Card, UPI, Net Banking</small>
+                            </div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('cod')">
+                            <input type="radio" id="cod" name="paymentMethod" value="cod" style="display:none;">
+                            <i class="fas fa-money-bill-wave payment-icon cod-icon"></i>
+                            <div>
+                                <strong>Cash on Delivery</strong>
+                                <br>
+                                <small class="text-muted">Pay when you receive</small>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <div class="summary-title">Order Summary</div>
+                    <div th:each="item : ${cartItems}" class="order-item">
+                        <img th:src="${item.product.images != null and !item.product.images.empty ? item.product.images[0].imageUrl : '/images/no-image.jpg'}" 
+                             th:alt="${item.product.name}" class="item-image">
+                        <div class="item-details">
+                            <h6 th:text="${item.product.name}">Product Name</h6>
+                            <small th:text="'Quantity: ' + ${item.quantity}"></small>
+                        </div>
+                        <span class="item-price" th:text="'₹' + ${#numbers.formatDecimal(item.product.price * item.quantity, 0, 2)}">₹0.00</span>
+                    </div>
+                    <hr style="border-color: var(--border-color); margin: 25px 0;">
+                    <div class="summary-row"><span>Subtotal:</span><span id="subtotal" th:text="'₹' + ${#numbers.formatDecimal(totalAmount, 0, 2)}"></span></div>
+                    <div class="summary-row"><span>Shipping:</span><span class="text-success">Free</span></div>
+                    <div class="summary-row"><strong>Total:</strong><strong id="totalAmount" th:text="'₹' + ${#numbers.formatDecimal(totalAmount, 0, 2)}"></strong></div>
+                    <button type="button" class="place-order-btn" onclick="processOrder()">
+                        <span class="btn-text"><i class="fas fa-lock me-2"></i>Place Order</span>
+                        <div class="spinner-border spinner-border-sm text-light btn-spinner" role="status"></div>
+                    </button>
+                    <div class="security-badge"><i class="fas fa-shield-alt me-2"></i>Your payment is secure</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h5 class="mt-3">Processing your order...</h5>
+            <p>Please do not close this window.</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        // Global variables from Thymeleaf
+        const razorpayKeyId = /*[[${razorpayKeyId}]]*/ null;
+        const totalAmount = /*[[${totalAmount}]]*/ 0;
+        const userDetails = {
+            name: /*[[${user.name}]]*/ '',
+            email: /*[[${user.email}]]*/ '',
+            contact: /*[[${user.mobileNumber}]]*/ ''
+        };
+
+        // --- UI Functions ---
+        function selectPaymentMethod(method) {
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+            document.querySelector(`#${method}`).closest('.payment-method').classList.add('active');
+            document.querySelector(`#${method}`).checked = true;
+        }
+
+        function validateForm() {
+            const form = document.getElementById('checkoutForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return false;
+            }
+            return true;
+        }
+        
+        function showLoading(message = 'Processing your order...') {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.querySelector('.place-order-btn').disabled = true;
+            document.querySelector('.place-order-btn').classList.add('loading');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.querySelector('.place-order-btn').disabled = false;
+            document.querySelector('.place-order-btn').classList.remove('loading');
+        }
+
+        function getFormData() {
+            const form = document.getElementById('checkoutForm');
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => data[key] = value);
+            return data;
+        }
+
+        // --- Order Processing ---
+        async function processOrder() {
+            if (!validateForm()) {
+                return;
+            }
+
+            showLoading();
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            if (paymentMethod === 'razorpay') {
+                await processRazorpayPayment();
+            } else {
+                await processCODOrder();
+            }
+        }
+
+        // --- Razorpay Payment Logic ---
+        async function processRazorpayPayment() {
+            try {
+                // 1. Create a Razorpay Order ID from your server
+                const response = await fetch('/checkout/create-razorpay-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: totalAmount })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Could not create Razorpay order.');
+                }
+                
+                const orderData = await response.json();
+
+                // 2. Open Razorpay Checkout
+                const options = {
+                    key: razorpayKeyId,
+                    amount: orderData.amount,
+                    currency: "INR",
+                    name: "VOID TECH",
+                    description: "Order Payment",
+                    order_id: orderData.id,
+                    handler: async function (response) {
+                        // 3. Verify payment on your server
+                        await verifyPaymentAndPlaceOrder({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            shippingAddress: getFormData()
+                        });
+                    },
+                    prefill: {
+                        name: userDetails.name,
+                        email: userDetails.email,
+                        contact: userDetails.contact
+                    },
+                    theme: {
+                        color: "#FF0000"
+                    }
+                };
+                const rzp = new Razorpay(options);
+                rzp.on('payment.failed', function (response){
+                    alert('Payment failed. Please try again.');
+                    hideLoading();
+                });
+                rzp.open();
+                
+            } catch (error) {
+                console.error("Razorpay Error:", error);
+                alert('An error occurred with the payment gateway. Please try again.');
+                hideLoading();
+            }
+        }
+        
+        async function verifyPaymentAndPlaceOrder(paymentDetails) {
+            try {
+                // Combine payment details and shipping address
+                const requestBody = {
+                    ...paymentDetails,
+                    shippingAddress: getFormData()
+                };
+
+                const response = await fetch('/checkout/verify-payment-and-place-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Payment verification failed.');
+                }
+
+                const result = await response.json();
+                window.location.href = `/order/confirmation/${result.orderId}`;
+
+            } catch (error) {
+                console.error("Verification Error:", error);
+                alert('Could not verify your payment. Please contact support.');
+                hideLoading();
+            }
+        }
+        
+        // --- COD Logic ---
+        async function processCODOrder() {
+            try {
+                const response = await fetch('/checkout/place-cod-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shippingAddress: getFormData() })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Could not place COD order.');
+                }
+                
+                const result = await response.json();
+                window.location.href = `/order/confirmation/${result.orderId}`;
+
+            } catch(error) {
+                console.error("COD Error:", error);
+                alert('An error occurred while placing your order. Please try again.');
+                hideLoading();
+            }
+        }
+
+    </script>
+</body>
+</html>

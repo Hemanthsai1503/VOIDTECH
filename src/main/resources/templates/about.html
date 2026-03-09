@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Void Tech</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- "Nothing" Inspired Styling --- */
+        :root {
+            --primary-color: #FFFFFF;
+            --secondary-color: #1a1a1a;
+            --accent-color: #FF0000;
+            --text-color: #E0E0E0;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --font-heading: 'DotGothic16', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--secondary-color);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-top: 80px; /* To prevent content from being hidden behind the fixed navbar */
+        }
+        
+        /* Navbar, Footer, and Modal styles are now in a central CSS file or included in the fragments. */
+        .navbar {
+            background: rgba(10, 10, 10, 0.75) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            transition: background 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--primary-color) !important;
+            letter-spacing: 1px;
+        }
+
+        .navbar-nav .nav-link {
+            font-family: var(--font-body);
+            color: var(--text-color) !important;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: var(--accent-color) !important;
+        }
+
+        .footer {
+            background: #0A0A0A;
+            color: var(--text-color);
+            padding: 60px 0 20px;
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* About Page specific styles */
+        .about-section {
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .about-section h1 {
+            font-family: var(--font-heading);
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .about-section p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.8;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div th:replace="~{fragments :: header}"></div>
+    </header>
+
+    <div class="container">
+        <section class="about-section">
+            <h1>About Void Tech</h1>
+            <p>
+                Void Tech is a next-generation technology brand built on the philosophy of **minimalism, transparency, and innovation**. We believe that technology shouldn't just be powerful – it should also be seamless, simple, and beautiful.
+            </p>
+            <p>
+                Our mission is to redefine everyday experiences through **futuristic design, cutting-edge performance, and uncompromising quality**. At Void Tech, every product we create is crafted with attention to detail, premium design, and user-centric functionality. We are not just building gadgets; we are building an ecosystem where technology feels effortless and human.
+            </p>
+            <p>
+                From smartphones to smart accessories, Void Tech represents a bold step into the future – a future where technology blends into life rather than taking over it.
+            </p>
+        </section>
+    </div>
+
+    <div th:replace="~{fragments :: modals}"></div>
+
+    <div th:replace="~{fragments :: footer}"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // JS for navbar background on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(10, 10, 10, 0.9)';
+            } else {
+                navbar.style.background = 'rgba(10, 10, 10, 0.75)';
+            }
+        });
+    </script>
+</body>
+</html>

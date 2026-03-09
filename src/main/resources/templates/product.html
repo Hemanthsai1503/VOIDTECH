@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name + ' - VOID TECH'}">Product Details - VOID TECH</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- "Nothing" Inspired Styling (Consistent Theme) --- */
+        :root {
+            --primary-color: #FFFFFF;
+            --secondary-color: #0A0A0A;
+            --accent-color: #FF0000;
+            --text-color: #E0E0E0;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --card-bg: rgba(20, 20, 20, 0.5);
+            --footer-block-bg: rgba(255, 255, 255, 0.05);
+            --font-heading: 'DotGothic16', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--secondary-color);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        /* --- Navbar Styles --- */
+        .navbar {
+            background: rgba(10, 10, 10, 0.75) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            transition: background 0.3s ease;
+        }
+        .navbar-brand {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--primary-color) !important;
+            letter-spacing: 1px;
+        }
+        .navbar-nav .nav-link {
+            font-family: var(--font-body);
+            color: var(--text-color) !important;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            position: relative;
+            margin: 0 10px;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: var(--accent-color) !important;
+        }
+        .dropdown-menu {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+        }
+        .dropdown-item { color: var(--text-color) !important; transition: all 0.2s ease; }
+        .dropdown-item:hover { background-color: var(--accent-color); color: var(--primary-color) !important; }
+        .dropdown-divider { border-color: var(--border-color) !important; }
+        .cart-badge {
+            top: -5px; right: -10px; background: var(--accent-color); color: white; border-radius: 50%;
+            width: 18px; height: 18px; font-size: 11px; border: 1px solid var(--secondary-color);
+            display: flex; align-items: center; justify-content: center;
+            position: absolute;
+        }
+
+        /* --- Product Detail Styles --- */
+        .product-detail-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .product-image-gallery {
+            position: relative;
+        }
+
+        .product-main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+        }
+
+        .product-thumbnails {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .product-thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .product-thumbnail:hover,
+        .product-thumbnail.active {
+            border-color: var(--accent-color);
+        }
+
+        .product-info h1 {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .product-category {
+            color: var(--text-color);
+            font-size: 1rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .product-price {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .product-description {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .product-specs {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-specs h5 {
+            color: var(--primary-color);
+            font-family: var(--font-heading);
+            margin-bottom: 15px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .spec-value {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .product-options {
+            margin-bottom: 30px;
+        }
+
+        .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-label {
+            color: var(--primary-color);
+            font-weight: 500;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .size-options, .quantity-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .size-option {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .size-option:hover,
+        .size-option.active {
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+        }
+
+        .quantity-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--primary-color);
+            padding: 10px;
+            border-radius: 5px;
+            width: 80px;
+            text-align: center;
+        }
+
+        .quantity-btn {
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: transparent;
+            color: var(--accent-color);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-add-to-cart {
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border: 1px solid var(--accent-color);
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-add-to-cart:hover {
+            background: transparent;
+            color: var(--accent-color);
+        }
+
+        .btn-add-to-cart:disabled {
+            background: #666;
+            color: #999;
+            border-color: #666;
+            cursor: not-allowed;
+        }
+
+        .stock-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stock-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .in-stock {
+            background-color: #00FF00;
+        }
+
+        .out-of-stock {
+            background-color: var(--accent-color);
+        }
+
+        /* --- Similar Products --- */
+        .similar-products {
+            margin-top: 60px;
+        }
+
+        .similar-products h3 {
+            font-family: var(--font-heading);
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .similar-product-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .similar-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .similar-product-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .similar-product-card h6 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .similar-product-card .price {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* --- Alerts --- */
+        .alert {
+            font-family: var(--font-body);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(20, 20, 20, 0.5);
+            color: var(--primary-color);
+        }
+        .alert-success {
+            border-color: #00FF00;
+            color: #00FF00;
+        }
+        .alert-danger {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* --- Footer Styles --- */
+        .footer {
+            background: var(--secondary-color);
+            color: var(--text-color);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+        }
+
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 30px;
+        }
+        .footer-logo-void {
+            opacity: 0.5;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .footer-logo:hover .footer-logo-void {
+            opacity: 1;
+        }
+
+        .footer-logo-tech {
+            font-family: var(--font-body);
+            position: relative;
+            display: inline-block;
+            transition: color 0.3s ease;
+        }
+        .footer-logo-tech::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            bottom: 2px;
+            width: 5px;
+            height: 5px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            animation: caret-blink 1s steps(1) infinite;
+        }
+        .footer-logo:hover .footer-logo-tech {
+            color: var(--accent-color);
+        }
+        @keyframes caret-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .footer-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .footer-block {
+            flex: 1 1 250px;
+            max-width: 300px;
+            background: var(--footer-block-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+        .footer-block:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .footer-block-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .footer-block-text h5 {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .footer-block-icon {
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+        .footer-bottom {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .footer-bottom-nav {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .footer-bottom-nav a {
+            font-family: var(--font-body);
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+        .footer-bottom-nav a:hover {
+            color: var(--accent-color);
+        }
+        .footer-social-icons {
+            display: flex;
+            gap: 20px;
+        }
+        .footer-social-icons a {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+        .footer-social-icons a:hover {
+            color: var(--accent-color);
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .product-detail-container {
+                padding: 20px;
+            }
+            
+            .product-info h1 {
+                font-size: 2rem;
+            }
+            
+            .product-price {
+                font-size: 2rem;
+            }
+            
+            .product-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/home">VOID TECH</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="shopDropdown" role="button" data-bs-toggle="dropdown">
+                            Shop
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/products">Shop All</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li th:each="category : ${categories}">
+                                <a class="dropdown-item" th:href="@{/products(category=${category})}" th:text="${category}">Category</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="/cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cart-count" th:text="${cartCount > 0 ? cartCount : ''}"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" style="margin-bottom: 20px;">
+            <ol class="breadcrumb" style="background: transparent; padding: 0;">
+                <li class="breadcrumb-item"><a href="/home" style="color: var(--text-color);">Home</a></li>
+                <li class="breadcrumb-item"><a href="/products" style="color: var(--text-color);">Products</a></li>
+                <li class="breadcrumb-item active" th:text="${product.name}" style="color: var(--accent-color);">Product Name</li>
+            </ol>
+        </nav>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="product-detail-container">
+            <div class="row">
+                <!-- Product Images -->
+                <div class="col-lg-6">
+                    <div class="product-image-gallery">
+                        <img th:src="${product.images != null && !product.images.empty ? product.images[0].imageUrl : '/images/no-image.jpg'}"
+                             class="product-main-image" th:alt="${product.name}" id="mainImage">
+                        
+                        <!-- Thumbnail Images -->
+                        <div class="product-thumbnails" th:if="${product.images != null && product.images.size() > 1}">
+                            <img th:each="image, iterStat : ${product.images}" 
+                                 th:src="${image.imageUrl}" 
+                                 class="product-thumbnail"
+                                 th:classappend="${iterStat.index == 0 ? 'active' : ''}"
+                                 th:alt="${product.name}"
+                                 onclick="changeMainImage(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Information -->
+                <div class="col-lg-6">
+                    <div class="product-info">
+                        <div class="product-category" th:text="${product.category}">Category</div>
+                        <h1 th:text="${product.name}">Product Name</h1>
+                        <div class="product-price" th:text="'₹' + ${#numbers.formatDecimal(product.price, 0, 2)}">₹0.00</div>
+
+                        <!-- Stock Status -->
+                        <div class="stock-status">
+                            <div class="stock-indicator" th:classappend="${stockQuantity > 0 ? 'in-stock' : 'out-of-stock'}"></div>
+                            <span th:text="${stockStatus}" th:style="${stockQuantity > 0 ? 'color: #00FF00' : 'color: var(--accent-color)'}">Stock Status</span>
+                            <span th:if="${stockQuantity > 0}" th:text="'(' + ${stockQuantity} + ' available)'" style="opacity: 0.7; margin-left: 5px;"></span>
+                        </div>
+
+                        <!-- Product Description -->
+                        <div class="product-description" th:text="${product.description ?: 'Experience the perfect blend of innovation and design with this premium product from VOID TECH. Engineered for excellence and crafted for the future.'}">
+                            Product description goes here...
+                        </div>
+
+                        <!-- Product Specifications -->
+                        <div class="product-specs">
+                            <h5><i class="fas fa-cog me-2"></i>Specifications</h5>
+                            <div class="spec-item">
+                                <span class="spec-label">Product Type:</span>
+                                <span class="spec-value" th:text="${productType ?: 'Premium Product'}">Premium Product</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Category:</span>
+                                <span class="spec-value" th:text="${product.category}">Category</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Warranty:</span>
+                                <span class="spec-value" th:text="${warranty ?: '1 Year Warranty'}">1 Year Warranty</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Return Policy:</span>
+                                <span class="spec-value" th:text="${returnPolicy ?: '7 Days Return Policy'}">7 Days Return Policy</span>
+                            </div>
+                        </div>
+
+                        <!-- Product Options -->
+                        <div class="product-options">
+                            <!-- Size Options -->
+                            <div class="option-group" th:if="${sizes != null && !sizes.empty && sizes.size() > 1}">
+                                <label class="option-label">Size:</label>
+                                <div class="size-options">
+                                    <button th:each="size, iterStat : ${sizes}" 
+                                            class="size-option" 
+                                            th:text="${size}"
+                                            th:classappend="${iterStat.index == 0 ? 'active' : ''}"
+                                            onclick="selectSize(this)">Size</button>
+                                </div>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="option-group">
+                                <label class="option-label">Quantity:</label>
+                                <div class="quantity-controls">
+                                    <button class="quantity-btn" onclick="changeQuantity(-1)">-</button>
+                                    <input type="number" class="quantity-input" id="quantity" value="1" min="1" th:max="${stockQuantity > 0 ? stockQuantity : 1}">
+                                    <button class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Actions -->
+                        <div class="product-actions">
+                            <button class="btn-add-to-cart" 
+                                    th:onclick="'addToCart(' + ${product.id} + ')'"
+                                    th:disabled="${stockQuantity <= 0}">
+                                <i class="fas fa-cart-plus me-2"></i>
+                                <span th:text="${stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock'}">Add to Cart</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Products -->
+        <div class="similar-products" th:if="${similarProducts != null && !similarProducts.empty}">
+            <h3><i class="fas fa-lightbulb me-2"></i>You Might Also Like</h3>
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4" th:each="similarProduct : ${similarProducts}">
+                    <a th:href="@{/product/{id}(id=${similarProduct.id})}" style="text-decoration: none; color: inherit;">
+                        <div class="similar-product-card">
+                            <img th:src="${similarProduct.images != null && !similarProduct.images.empty ? similarProduct.images[0].imageUrl : '/images/no-image.jpg'}"
+                                 th:alt="${similarProduct.name}">
+                            <h6 th:text="${similarProduct.name}">Similar Product</h6>
+                            <div class="price" th:text="'₹' + ${#numbers.formatDecimal(similarProduct.price, 0, 2)}">₹0.00</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <a href="/home" class="footer-logo">
+                <span class="footer-logo-void">VOID</span>
+                <span class="footer-logo-tech">TECH</span>
+            </a>
+            <div class="footer-container">
+                <div class="footer-block">
+                    <div class="footer-block-text">
+                        <i class="fas fa-question-circle footer-block-icon"></i>
+                        <h5>SUPPORT</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="footer-block">
+                    <div class="footer-block-text">
+                        <i class="fas fa-envelope-open-text footer-block-icon"></i>
+                        <h5>NEWSLETTER</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="footer-block">
+                    <div class="footer-block-text">
+                        <i class="fas fa-map-marker-alt footer-block-icon"></i>
+                        <h5>STORES : INDIA</h5>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="footer-block">
+                    <div class="footer-block-text">
+                        <i class="fas fa-globe footer-block-icon"></i>
+                        <h5>LANGUAGES : EN</h5>
+                    </div>
+                    <i class="fas fa-angle-down"></i>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <ul class="footer-bottom-nav">
+                    <li><a href="#">CONTACT</a></li>
+                    <li><a href="#">CAREERS</a></li>
+                </ul>
+                <div class="footer-social-icons">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let selectedSize = null;
+        const maxQuantity = parseInt(document.getElementById('quantity').getAttribute('max')) || 1;
+
+        // Initialize selected size
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstSizeOption = document.querySelector('.size-option.active');
+            if (firstSizeOption) {
+                selectedSize = firstSizeOption.textContent.trim();
+            }
+        });
+
+        // Change main product image
+        function changeMainImage(thumbnail) {
+            const mainImage = document.getElementById('mainImage');
+            mainImage.src = thumbnail.src;
+            
+            // Update active thumbnail
+            document.querySelectorAll('.product-thumbnail').forEach(thumb => thumb.classList.remove('active'));
+            thumbnail.classList.add('active');
+        }
+
+        // Select size
+        function selectSize(sizeButton) {
+            document.querySelectorAll('.size-option').forEach(btn => btn.classList.remove('active'));
+            sizeButton.classList.add('active');
+            selectedSize = sizeButton.textContent.trim();
+        }
+
+        // Change quantity
+        function changeQuantity(delta) {
+            const quantityInput = document.getElementById('quantity');
+            let currentQuantity = parseInt(quantityInput.value);
+            let newQuantity = currentQuantity + delta;
+            
+            if (newQuantity >= 1 && newQuantity <= maxQuantity) {
+                quantityInput.value = newQuantity;
+            }
+        }
+
+        // Add to Cart functionality
+        function addToCart(productId) {
+            const button = document.querySelector('.btn-add-to-cart');
+            const originalText = button.innerHTML;
+            const quantity = document.getElementById('quantity').value;
+            
+            // Check if product is in stock
+            if (button.disabled) {
+                alert('This product is currently out of stock.');
+                return;
+            }
+
+            // Show loading state
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding to Cart...';
+            button.disabled = true;
+
+            // Prepare request data
+            const requestData = {
+                productId: productId,
+                quantity: parseInt(quantity),
+                size: selectedSize || 'OneSize'
+            };
+
+            // Make API call
+            fetch(`/cart/add/${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(text || 'Server error')
+                    });
+                }
+                return response.text();
+            })
+            .then(data => {
+                console.log('Success:', data);
+                if (data === "success") {
+                    // Update cart count in navbar
+                    const cartBadge = document.getElementById('cart-count');
+                    let currentCount = parseInt(cartBadge.innerText || '0');
+                    cartBadge.innerText = currentCount + parseInt(quantity);
+                    cartBadge.style.display = 'flex';
+
+                    // Show success feedback
+                    button.innerHTML = '<i class="fas fa-check me-2"></i>Added to Cart!';
+                    button.style.background = '#00FF00';
+                    button.style.borderColor = '#00FF00';
+                    button.style.color = '#000';
+
+                    // Show success alert
+                    showAlert('Product added to cart successfully!', 'success');
+
+                    // Reset button after 3 seconds
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.style.background = '';
+                        button.style.borderColor = '';
+                        button.style.color = '';
+                        button.disabled = false;
+                    }, 3000);
+
+                } else if (data.startsWith("error:")) {
+                    throw new Error(data.substring(6));
+                } else {
+                    throw new Error('Unexpected response: ' + data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+
+                // Show error feedback
+                button.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Failed to Add';
+                button.style.background = '#FF0000';
+                button.style.borderColor = '#FF0000';
+
+                // Show error alert
+                showAlert('Error adding product to cart: ' + error.message, 'error');
+
+                // Reset button after 3 seconds
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.background = '';
+                    button.style.borderColor = '';
+                    button.disabled = false;
+                }, 3000);
+            });
+        }
+
+        // Show alert function
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('.dynamic-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type === 'success' ? 'alert-success' : 'alert-danger'} alert-dismissible fade show dynamic-alert`;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '100px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.minWidth = '300px';
+            alertDiv.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                <span>${message}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            // Add to page
+            document.body.appendChild(alertDiv);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv && alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Quantity input validation
+        document.getElementById('quantity').addEventListener('input', function() {
+            const value = parseInt(this.value);
+            if (value < 1) {
+                this.value = 1;
+            } else if (value > maxQuantity) {
+                this.value = maxQuantity;
+                showAlert(`Maximum quantity available: ${maxQuantity}`, 'error');
+            }
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert-dismissible:not(.dynamic-alert)');
+            alerts.forEach(alert => {
+                const closeBtn = alert.querySelector('.btn-close');
+                if (closeBtn) closeBtn.click();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
